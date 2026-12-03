@@ -1,0 +1,9 @@
+# This is a Flask app. Netlify can't run a Python server, so the build renders
+# the public pages to static HTML (see scripts/build_static.py). Netlify installs
+# the Python dependencies from requirements.txt automatically before the build.
+[build]
+  command = "python3 scripts/build_static.py"
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.13"

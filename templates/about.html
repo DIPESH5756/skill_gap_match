@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}About Project P30 — SkillMatchAI{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Project Number: P30</span>
+            <h2>Skill-Gap Matching with Verified Evidence and Bias Audit</h2>
+            <p>
+                SkillMatchAI is an intelligent recruitment platform designed to make candidate screening
+                transparent, evidence-backed, and statistically audited for fairness.
+            </p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 36px;">
+            <div class="glass-card">
+                <h3 class="card-title" style="color: var(--cyan);">Problem Statement</h3>
+                <p class="card-text">
+                    Traditional hiring relies on manual keyword scanning that overlooks transferable skills,
+                    accepts unverified resume claims at face value, and can inadvertently amplify hidden
+                    selection biases across candidate groups.
+                </p>
+            </div>
+            <div class="glass-card">
+                <h3 class="card-title" style="color: var(--cyan);">Our Solution</h3>
+                <p class="card-text">
+                    SkillMatchAI combines automated PDF/DOCX skill extraction, certificate text evidence
+                    cross-checking, Scikit-learn TF-IDF + Cosine Similarity job matching, actionable
+                    skill-gap learning roadmaps, and Pandas-powered fairness metrics.
+                </p>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="card-title" style="color: var(--cyan); margin-bottom: 16px;">Technology Architecture</h3>
+            <div class="grid-4">
+                <div class="mini-metric">
+                    <small>Frontend</small>
+                    <strong style="font-size: 16px;">HTML5, CSS3, JS</strong>
+                    <p class="card-text" style="font-size: 13px; margin-top: 6px;">Responsive glassmorphism SaaS UI</p>
+                </div>
+                <div class="mini-metric">
+                    <small>Backend &amp; DB</small>
+                    <strong style="font-size: 16px;">Flask &amp; SQLite</strong>
+                    <p class="card-text" style="font-size: 13px; margin-top: 6px;">Werkzeug hashing &amp; relational storage</p>
+                </div>
+                <div class="mini-metric">
+                    <small>AI &amp; ML</small>
+                    <strong style="font-size: 16px;">Scikit-learn &amp; NLP</strong>
+                    <p class="card-text" style="font-size: 13px; margin-top: 6px;">TF-IDF vectors &amp; Cosine Similarity</p>
+                </div>
+                <div class="mini-metric">
+                    <small>Docs &amp; Audit</small>
+                    <strong style="font-size: 16px;">PyMuPDF, Pandas</strong>
+                    <p class="card-text" style="font-size: 13px; margin-top: 6px;">PDF/DOCX parsing &amp; Matplotlib charts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

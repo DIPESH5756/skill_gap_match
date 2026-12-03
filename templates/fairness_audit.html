@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Fairness Audit — SkillMatchAI{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 42px;">
+    <div class="container">
+        <div class="dash-header" style="margin-bottom: 24px;">
+            <div>
+                <span class="section-badge">Responsible AI</span>
+                <h1 style="font-size: clamp(28px, 4vw, 38px);">Fairness &amp; Bias Audit</h1>
+                <p style="color: var(--text-secondary); max-width: 760px;">
+                    Compare recorded selection rates and average match scores across the groups in the audit data.
+                    Use the results to decide where a human review is needed.
+                </p>
+            </div>
+            <a href="{{ url_for('recruiter_dashboard') }}{% if selected_job %}?job_id={{ selected_job.id }}{% endif %}" class="btn btn-outline btn-sm">Back to Recruiter Dashboard</a>
+        </div>
+
+        <div class="glass-card" style="margin-bottom: 22px;">
+            <form action="{{ url_for('fairness_audit') }}" method="GET" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: end;">
+                <div class="form-group" style="margin: 0; min-width: min(100%, 320px);">
+                    <label class="form-label" for="audit_job">Role scope</label>
+                    <select class="form-select" id="audit_job" name="job_id">
+                        <option value="">All recorded roles</option>
+                        {% for job in jobs %}
+                            <option value="{{ job.id }}" {% if selected_job_id == job.id %}selected{% endif %}>{{ job.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit">Update Audit</button>
+            </form>
+            <p style="color: var(--text-muted); font-size: 13px; margin-top: 12px;">
+                Scope: <strong style="color: var(--text-secondary);">{{ selected_job.title if selected_job else 'All recorded roles' }}</strong>
+                · {{ audit.total_records }} records · Aggregation: {{ audit.engine_used }}
+            </p>
+        </div>
+
+        {% if synthetic_records %}
+        <div class="disclaimer-box" style="margin-bottom: 22px;">
+            <strong>Demo data:</strong> Every record in this view is synthetic sample data. It demonstrates how the calculations work and does not describe real applicants or a real hiring decision.
+        </div>
+        {% endif %}
+
+        {% if audit.groups %}
+        <div class="grid-3" style="margin-bottom: 22px;">
+            <div class="glass-card"><small style="color: var(--text-muted);">Applicants in scope</small><div style="font-size: 28px; font-weight: 800; color: var(--cyan);">{{ audit.total_records }}</div></div>
+            <div class="glass-card"><small style="color: var(--text-muted);">Overall selection rate</small><div style="font-size: 28px; font-weight: 800; color: var(--success);">{{ audit.overall_selection_rate }}%</div></div>
+            <div class="glass-card"><small style="color: var(--text-muted);">Lowest disparate impact ratio</small><div style="font-size: 28px; font-weight: 800; color: {% if audit.flagged_groups %}var(--warning){% else %}var(--cyan){% endif %};">{{ audit.lowest_di_ratio }}</div></div>
+        </div>
+
+        <div class="glass-card" style="margin-bottom: 22px;">
+            <h2 style="font-size: 20px; color: var(--cyan); margin-bottom: 14px;">Selection Rates by Group</h2>
+            {% if chart_url %}<img src="{{ chart_url }}" alt="Bar chart comparing selection rates and average match scores for each audit group" style="width: 100%; height: auto; border-radius: 10px;">{% endif %}
+        </div>
+
+        <div class="glass-card" style="overflow-x: auto; margin-bottom: 22px;">
+            <h2 style="font-size: 20px; color: var(--cyan); margin-bottom: 14px;">Group Metrics</h2>
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                <thead><tr style="text-align: left; color: var(--text-muted); border-bottom: 1px solid var(--border-subtle);">
+                    <th style="padding: 11px;">Group label</th><th style="padding: 11px;">Applicants</th><th style="padding: 11px;">Selected</th><th style="padding: 11px;">Selection rate</th><th style="padding: 11px;">Avg. match</th><th style="padding: 11px;">DI ratio</th><th style="padding: 11px;">Review signal</th>
+                </tr></thead>
+                <tbody>{% for group in audit.groups %}
+                    <tr style="border-bottom: 1px solid rgba(124,131,255,0.1);">
+                        <td style="padding: 11px;">{{ group.candidate_group }}</td><td style="padding: 11px;">{{ group.total_applicants }}</td><td style="padding: 11px;">{{ group.selected_count }}</td><td style="padding: 11px;">{{ group.selection_rate }}%</td><td style="padding: 11px;">{{ group.avg_match_score }}%</td><td style="padding: 11px;">{{ group.disparate_impact_ratio }}</td>
+                        <td style="padding: 11px; color: {% if group.is_flagged %}var(--warning){% else %}var(--success){% endif %};">{{ group.status }}</td>
+                    </tr>
+                {% endfor %}</tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="glass-card" style="margin-bottom: 22px;">
+            <h2 style="font-size: 20px; color: var(--cyan);">No audit records for this scope</h2>
+            <p style="color: var(--text-secondary); margin-top: 8px;">Choose another role or use the all-roles view. The audit only summarizes records saved in the fairness table.</p>
+        </div>
+        {% endif %}
+
+        <div class="disclaimer-box">
+            <strong>How to read this:</strong> The Disparate Impact Ratio (DI) compares each group's selection rate with the highest group rate. A ratio below 0.80 is a review flag under the four-fifths screening rule; it is not proof of discrimination or a legal conclusion. Small samples, group definitions, missing context, and historical patterns can change the result. This page does not measure model causality, guarantee fairness, or replace a qualified human review. Do not use this metric alone to make a hiring decision.
+        </div>
+
+        <div class="glass-card" style="margin-top: 22px;">
+            <h2 style="font-size: 20px; color: var(--cyan); margin-bottom: 8px;">Demo &amp; Submission Materials</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 14px;">The seeded demo candidates are Aarav Sharma and Priya Nair. Use these fictional files to demonstrate resume parsing.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <a class="btn btn-outline btn-sm" href="{{ url_for('static', filename='samples/SkillMatchAI_Sample_Resume.pdf') }}" download>Download Sample PDF Resume</a>
+                <a class="btn btn-outline btn-sm" href="{{ url_for('static', filename='samples/SkillMatchAI_Sample_Resume.docx') }}" download>Download Sample DOCX Resume</a>
+                <a class="btn btn-primary btn-sm" href="{{ url_for('static', filename='samples/College_Submission_and_Viva_Guide.md') }}" download>College Submission &amp; Viva Guide</a>
+            </div>
+            <p style="color: var(--text-muted); font-size: 12.5px; margin-top: 12px;">Resume details are fictional and do not represent real candidates.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

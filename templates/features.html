@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Features — SkillMatchAI{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Platform Modules</span>
+            <h2>Everything Needed for Transparent Skill Hiring</h2>
+            <p>
+                Explore the end-to-end modules powering SkillMatchAI for both Candidates and Recruiters.
+            </p>
+        </div>
+
+        <div class="grid-3">
+            <div class="glass-card">
+                <span class="step-num">MODULE 01</span>
+                <h3 class="card-title">Resume Parsing &amp; Skill Extraction</h3>
+                <p class="card-text">
+                    Upload PDF or DOCX resumes. Extracts text safely with PyMuPDF and python-docx, then
+                    categorizes Programming Languages, Frameworks, Databases &amp; Tools, and Soft Skills.
+                </p>
+            </div>
+            <div class="glass-card">
+                <span class="step-num">MODULE 02</span>
+                <h3 class="card-title">Certificate Evidence Verification</h3>
+                <p class="card-text">
+                    Cross-references uploaded certificates against claimed skills to display supporting
+                    evidence and confidence scores, with honest issuer-verification disclaimers.
+                </p>
+            </div>
+            <div class="glass-card">
+                <span class="step-num">MODULE 03</span>
+                <h3 class="card-title">TF-IDF &amp; Cosine Job Matching</h3>
+                <p class="card-text">
+                    Real Scikit-learn vectorization compares candidate resumes with job descriptions to
+                    produce explainable match percentages, matched skills, and missing skills.
+                </p>
+            </div>
+            <div class="glass-card">
+                <span class="step-num">MODULE 04</span>
+                <h3 class="card-title">Skill-Gap Learning Roadmap</h3>
+                <p class="card-text">
+                    Identifies missing technical requirements for target roles and builds a prioritized
+                    learning plan with curated resources and progress tracking.
+                </p>
+            </div>
+            <div class="glass-card">
+                <span class="step-num">MODULE 05</span>
+                <h3 class="card-title">Fairness &amp; Bias Audit</h3>
+                <p class="card-text">
+                    Analyzes selection rates across demographic groups with Pandas and Matplotlib,
+                    calculating Disparate Impact Ratios and clearly documenting statistical limits.
+                </p>
+            </div>
+            <div class="glass-card">
+                <span class="step-num">MODULE 06</span>
+                <h3 class="card-title">Dual SaaS Dashboards</h3>
+                <p class="card-text">
+                    Dedicated Candidate and Recruiter workspaces with interactive charts, searchable
+                    tables, candidate comparison, and role-protected sessions.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

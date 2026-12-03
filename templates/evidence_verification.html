@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence Verification — SkillMatchAI{% endblock %}
+
+{% block content %}
+<div class="dash-shell">
+    <!-- Candidate Sidebar -->
+    <aside class="dash-sidebar">
+        <div class="dash-user-pill">
+            <div style="font-weight: 700; font-size: 15.5px;">{{ user.name }}</div>
+            <div style="font-size: 12.5px; color: var(--text-muted);">{{ user.email }}</div>
+            <span class="role-badge">Candidate</span>
+        </div>
+
+        <nav class="dash-nav" aria-label="Candidate dashboard menu">
+            <a href="{{ url_for('candidate_dashboard') }}" class="dash-nav-link">Overview</a>
+            <a href="{{ url_for('resume_analysis') }}" class="dash-nav-link">Resume Analysis</a>
+            <a href="{{ url_for('evidence_verification') }}" class="dash-nav-link active">Evidence Verification</a>
+            <a href="{{ url_for('job_matching') }}" class="dash-nav-link">Job Matching (ML)</a>
+            <a href="{{ url_for('skill_gap') }}" class="dash-nav-link">Skill Gap Roadmap</a>
+            <a href="{{ url_for('logout') }}" class="dash-nav-link" style="color: #ffb3c4;">Logout</a>
+        </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <section class="dash-main">
+        <div class="dash-header">
+            <div>
+                <span class="section-badge" style="margin-bottom: 8px;">Document Evidence Check</span>
+                <h1 style="font-size: 28px;">Certificate Evidence Verification</h1>
+                <p style="color: var(--text-secondary); font-size: 14.5px;">
+                    Upload certificates (PDF or DOCX) to link supporting text evidence to your claimed skills.
+                </p>
+            </div>
+            <a href="{{ url_for('job_matching') }}" class="btn btn-primary btn-sm">Next: Run ML Matching &rarr;</a>
+        </div>
+
+        <div class="disclaimer-box" style="margin-top: 0; margin-bottom: 24px;">
+            <strong>Verification Scope Notice:</strong> {{ disclaimer }}
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 28px;">
+            <!-- Certificate Upload Form -->
+            <div class="glass-card">
+                <h2 style="font-size: 19px; color: var(--cyan); margin-bottom: 14px;">Upload Supporting Certificate</h2>
+                <form action="{{ url_for('evidence_verification') }}" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label class="form-label" for="cert_title">Certificate Title</label>
+                        <input class="form-control" type="text" id="cert_title" name="title" placeholder="e.g., Python & Machine Learning Bootcamp" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="cert_issuer">Issuing Organization (optional)</label>
+                        <input class="form-control" type="text" id="cert_issuer" name="issuer" placeholder="e.g., Coursera, NPTEL, University Workshop">
+                    </div>
+                    <div class="upload-box" style="margin-bottom: 16px;">
+                        <p style="font-weight: 600; margin-bottom: 6px;">Select Certificate (PDF / DOCX)</p>
+                        <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px;">Max size: 5 MB</p>
+                        <input type="file" name="certificate_file" accept=".pdf,.docx" required class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Extract &amp; Verify Evidence
+                    </button>
+                </form>
+            </div>
+
+            <!-- Skill Evidence Coverage Card -->
+            <div class="glass-card">
+                <h2 style="font-size: 19px; color: var(--cyan); margin-bottom: 14px;">Your Claimed Skills Evidence Status</h2>
+                {% if skills %}
+                    <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;">
+                        {{ verified_count }} of {{ skills|length }} claimed skills currently have supporting certificate text.
+                    </p>
+                    <div class="skill-badge-list">
+                        {% for s in skills %}
+                            {% if s.has_evidence %}
+                                <span class="tag-chip verified">&#10003; {{ s.skill_name }}</span>
+                            {% else %}
+                                <span class="tag-chip gap">{{ s.skill_name }} (No Cert Yet)</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--text-muted); font-size: 14px;">
+                        You haven't extracted any skills yet. Upload your resume on
+                        <a href="{{ url_for('resume_analysis') }}" style="color: var(--cyan);">Resume Analysis</a> first.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Uploaded Certificates History -->
+        <div class="glass-card">
+            <h2 style="font-size: 20px; color: var(--cyan); margin-bottom: 16px;">Uploaded Evidence Reports ({{ certificates|length }})</h2>
+            {% if certificates %}
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    {% for cert in certificates %}
+                        <div class="mini-metric" style="padding: 18px;">
+                            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <div>
+                                    <strong style="font-size: 16px; color: var(--text-primary);">{{ cert.title }}</strong>
+                                    <small style="margin-top: 2px;">
+                                        File: {{ cert.filename }}{% if cert.issuer %} &bull; Issuer: {{ cert.issuer }}{% endif %}
+                                    </small>
+                                </div>
+                                <span class="role-badge">{{ cert.confidence_label }} ({{ cert.confidence_score }}%)</span>
+                            </div>
+
+                            <div class="progress-track" style="margin-bottom: 12px;">
+                                <div class="progress-fill" style="width: {{ cert.confidence_score }}%;"></div>
+                            </div>
+
+                            <div style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                                <strong>Matched Claimed Skills:</strong>
+                                {% if cert.matched_skills_list %}
+                                    {% for sk in cert.matched_skills_list %}
+                                        <span class="tag-chip verified" style="margin-left: 4px;">&#10003; {{ sk }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span style="color: var(--text-muted);">None matched directly against your current resume skill list</span>
+                                {% endif %}
+                            </div>
+
+                            {% if cert.detected_skills_list %}
+                                <div style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                                    <strong>Skills Mentioned in Certificate:</strong>
+                                    {% for sk in cert.detected_skills_list %}
+                                        <span class="tag-chip" style="margin-left: 4px;">{{ sk }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <details style="margin-top: 8px;">
+                                <summary style="cursor: pointer; font-size: 13px; color: var(--cyan);">View Extracted Certificate Text</summary>
+                                <div class="resume-preview-box" style="margin-top: 8px; max-height: 160px;">{{ cert.extracted_text }}</div>
+                            </details>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted); font-size: 14.5px;">
+                    No certificates uploaded yet. Upload a certificate above to check supporting evidence.
+                </p>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

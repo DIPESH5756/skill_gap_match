@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Analysis &amp; AI Skill Extraction — SkillMatchAI{% endblock %}
+
+{% block content %}
+<div class="dash-shell">
+    <!-- Candidate Sidebar -->
+    <aside class="dash-sidebar">
+        <div class="dash-user-pill">
+            <div style="font-weight: 700; font-size: 15.5px;">{{ user.name }}</div>
+            <div style="font-size: 12.5px; color: var(--text-muted);">{{ user.email }}</div>
+            <span class="role-badge">Candidate</span>
+        </div>
+
+        <nav class="dash-nav" aria-label="Candidate dashboard menu">
+            <a href="{{ url_for('candidate_dashboard') }}" class="dash-nav-link">Overview</a>
+            <a href="{{ url_for('resume_analysis') }}" class="dash-nav-link active">Resume Analysis</a>
+            <a href="{{ url_for('evidence_verification') }}" class="dash-nav-link">Evidence Verification</a>
+            <a href="{{ url_for('job_matching') }}" class="dash-nav-link">Job Matching (ML)</a>
+            <a href="{{ url_for('skill_gap') }}" class="dash-nav-link">Skill Gap Roadmap</a>
+            <a href="{{ url_for('logout') }}" class="dash-nav-link" style="color: #ffb3c4;">Logout</a>
+        </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <section class="dash-main">
+        <div class="dash-header">
+            <div>
+                <span class="section-badge" style="margin-bottom: 8px;">AI NLP Pipeline</span>
+                <h1 style="font-size: 28px;">Resume Upload &amp; Skill Extraction</h1>
+                <p style="color: var(--text-secondary); font-size: 14.5px;">
+                    Upload a PDF or DOCX resume to extract text and review categorized technical &amp; soft skills.
+                </p>
+            </div>
+            <a href="{{ url_for('candidate_dashboard') }}" class="btn btn-outline btn-sm">&larr; Back to Dashboard</a>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 28px;">
+            <!-- Resume Upload Card -->
+            <div class="glass-card">
+                <h2 style="font-size: 19px; color: var(--cyan); margin-bottom: 14px;">Upload Resume (PDF / DOCX)</h2>
+                <form action="{{ url_for('resume_analysis') }}" method="POST" enctype="multipart/form-data">
+                    <div class="upload-box" style="margin-bottom: 16px;">
+                        <p style="font-weight: 600; margin-bottom: 6px;">Select your resume file</p>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+                            Supported formats: <strong>.PDF</strong>, <strong>.DOCX</strong> &bull; Max size: <strong>5 MB</strong>
+                        </p>
+                        <input
+                            type="file"
+                            name="resume_file"
+                            id="resume_file"
+                            accept=".pdf,.docx"
+                            required
+                            class="form-control"
+                        >
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Upload &amp; Extract Skills
+                    </button>
+                </form>
+            </div>
+
+            <!-- Resume Metadata & Extracted Text Card -->
+            <div class="glass-card">
+                <h2 style="font-size: 19px; color: var(--cyan); margin-bottom: 14px;">Latest Resume Summary</h2>
+                {% if latest_resume %}
+                    <div class="grid-2" style="gap: 12px; margin-bottom: 14px;">
+                        <div class="mini-metric">
+                            <small>File Name</small>
+                            <strong style="font-size: 14px; color: var(--text-primary); word-break: break-all;">{{ latest_resume.filename }}</strong>
+                        </div>
+                        <div class="mini-metric">
+                            <small>Format &amp; Size</small>
+                            <strong style="font-size: 14px;">{{ latest_resume.file_type }} &bull; {{ (latest_resume.file_size / 1024)|round(1) }} KB</strong>
+                        </div>
+                    </div>
+                    <div class="form-label">Extracted Text Preview ({{ latest_resume.extracted_text.split()|length }} words)</div>
+                    <div class="resume-preview-box">{{ latest_resume.extracted_text }}</div>
+                {% else %}
+                    <p style="color: var(--text-muted); font-size: 14.5px;">
+                        No resume uploaded yet. Upload a PDF or DOCX file on the left to extract text and detect your skills automatically.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Extracted Skills Review Section -->
+        <div class="glass-card" style="margin-bottom: 28px;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px;">
+                <div>
+                    <h2 style="font-size: 20px; color: var(--cyan);">Extracted Skills Review ({{ total_skills }} found)</h2>
+                    <p style="font-size: 13.5px; color: var(--text-secondary);">
+                        Click <strong>&#10003;</strong> to confirm/pause a skill, <strong>&times;</strong> to remove false matches, or add any missing skill below.
+                    </p>
+                </div>
+                <span class="role-badge">{{ confirmed_skills }} Confirmed</span>
+            </div>
+
+            <div class="grid-2" style="gap: 18px; margin-bottom: 22px;">
+                {% for category, skill_rows in grouped_skills.items() %}
+                    <div class="mini-metric" style="padding: 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong style="font-size: 15px; color: var(--text-primary);">{{ category }}</strong>
+                            <small>{{ skill_rows|length }}</small>
+                        </div>
+
+                        {% if skill_rows %}
+                            <div class="skill-badge-list">
+                                {% for s in skill_rows %}
+                                    <span class="skill-pill {% if not s.is_confirmed %}unconfirmed{% endif %}">
+                                        <span>{{ s.skill_name }}</span>
+                                        <form action="{{ url_for('toggle_skill', skill_id=s.id) }}" method="POST" style="display:inline;">
+                                            <button type="submit" class="skill-pill-btn" title="Toggle confirm/unconfirm">&#10003;</button>
+                                        </form>
+                                        <form action="{{ url_for('delete_skill', skill_id=s.id) }}" method="POST" style="display:inline;">
+                                            <button type="submit" class="skill-pill-btn remove" title="Remove skill">&times;</button>
+                                        </form>
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p style="font-size: 13px; color: var(--text-muted); margin-top: 10px;">
+                                No skills detected in this category yet.
+                            </p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Manual Add Skill Form -->
+            <form action="{{ url_for('add_manual_skill') }}" method="POST" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; border-top: 1px solid var(--border-subtle); padding-top: 18px;">
+                <div style="flex: 1; min-width: 200px;">
+                    <label class="form-label" for="manual_skill_name">Add Missing Skill</label>
+                    <input class="form-control" type="text" id="manual_skill_name" name="skill_name" placeholder="e.g., FastAPI, Docker, Communication" required>
+                </div>
+                <div style="flex: 1; min-width: 200px;">
+                    <label class="form-label" for="manual_category">Category</label>
+                    <select class="form-select" id="manual_category" name="category">
+                        {% for cat in categories %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-outline">Add Skill</button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

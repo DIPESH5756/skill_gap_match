@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — SkillMatchAI{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+    <div class="auth-card">
+        <div style="text-align: center; margin-bottom: 22px;">
+            <span class="section-badge">Get Started</span>
+            <h1 style="font-size: 28px; margin-bottom: 6px;">Create Account</h1>
+            <p style="color: var(--text-secondary); font-size: 14.5px;">
+                Choose your role to access tailored AI recruitment tools
+            </p>
+        </div>
+
+        <form action="{{ url_for('register') }}" method="POST">
+            <label class="form-label">Account Role</label>
+            <div class="role-grid">
+                <label class="role-option">
+                    <input type="radio" name="role" value="candidate" checked>
+                    <span class="role-box">
+                        <strong>Candidate</strong>
+                        <small>Upload resume &amp; check skill gaps</small>
+                    </span>
+                </label>
+                <label class="role-option">
+                    <input type="radio" name="role" value="recruiter">
+                    <span class="role-box">
+                        <strong>Recruiter</strong>
+                        <small>Post jobs, rank &amp; audit bias</small>
+                    </span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="name">Full Name</label>
+                <input class="form-control" type="text" id="name" name="name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group" id="companyFieldGroup" style="display: none;">
+                <label class="form-label" for="company_name">Company / Organization Name</label>
+                <input class="form-control" type="text" id="company_name" name="company_name" placeholder="e.g., NovaData Systems">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input class="form-control" type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="register_password">Password (minimum 8 characters)</label>
+                <div class="password-wrap">
+                    <input
+                        class="form-control"
+                        type="password"
+                        id="register_password"
+                        name="password"
+                        placeholder="Create a strong password"
+                        required
+                        minlength="8"
+                    >
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        data-toggle-password="register_password"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                        title="Show / Hide Password"
+                    >
+                        <svg class="icon-eye-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg class="icon-eye-closed" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+                Create Account
+            </button>
+        </form>
+
+        <p style="text-align: center; color: var(--text-secondary); font-size: 14px; margin-top: 22px;">
+            Already have an account?
+            <a href="{{ url_for('login') }}" style="color: var(--cyan); font-weight: 600;">Login</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

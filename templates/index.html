@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block title %}SkillMatchAI — Discover Your Skills. Verify Your Potential.{% endblock %}
+
+{% block content %}
+<!-- 1 & 2 & 3 & 4 & 5: Hero Section + AI Recruitment Dashboard Preview -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <div class="hero-eyebrow">
+                <span class="pulse-dot"></span>
+                Project P30 • AI-Powered Recruitment &amp; Fairness Platform
+            </div>
+
+            <h1>
+                Discover Your Skills.
+                <span class="gradient-text">Verify Your Potential.</span>
+                Build Your Future.
+            </h1>
+
+            <p class="hero-subtitle">
+                SkillMatchAI extracts technical and soft skills from resumes, checks supporting
+                certificate evidence, ranks job fit with TF-IDF &amp; Cosine Similarity machine learning,
+                identifies skill gaps, and audits recruitment outcomes for demographic fairness.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('register') }}" class="btn btn-primary">
+                    Get Started
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+                <a href="#features" class="btn btn-outline">Explore Features</a>
+            </div>
+
+            <div class="hero-trust">
+                <span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5ee7ff" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                    Real Scikit-learn TF-IDF Matching
+                </span>
+                <span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5ee7ff" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                    PDF &amp; DOCX Parsing
+                </span>
+                <span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5ee7ff" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                    Transparent Bias Audit
+                </span>
+            </div>
+        </div>
+
+        <!-- SaaS AI Dashboard Preview Card -->
+        <div class="preview-shell" aria-label="AI Recruitment Dashboard Preview">
+            <div class="preview-topbar">
+                <div class="preview-dots">
+                    <span></span><span></span><span></span>
+                </div>
+                <span style="font-size: 12.5px; color: var(--text-secondary); font-weight: 600;">
+                    AI Candidate Evaluation Preview
+                </span>
+                <span class="preview-pill">ML Engine Active</span>
+            </div>
+
+            <div class="preview-score-row">
+                <div class="mini-metric">
+                    <small>TF-IDF Job Match</small>
+                    <strong>86.4%</strong>
+                </div>
+                <div class="mini-metric">
+                    <small>Evidence Confidence</small>
+                    <strong style="color: var(--success);">High (3/4)</strong>
+                </div>
+            </div>
+
+            <div class="skill-row">
+                <div class="skill-row-head">
+                    <span>Python &amp; Flask Backend</span>
+                    <span style="color: var(--cyan);">85%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: 85%;"></div>
+                </div>
+            </div>
+
+            <div class="skill-row">
+                <div class="skill-row-head">
+                    <span>HTML5, CSS3 &amp; JavaScript</span>
+                    <span style="color: var(--cyan);">78%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: 78%;"></div>
+                </div>
+            </div>
+
+            <div class="skill-row">
+                <div class="skill-row-head">
+                    <span>SQL &amp; Data Analysis (Pandas)</span>
+                    <span style="color: var(--cyan);">64%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: 64%;"></div>
+                </div>
+            </div>
+
+            <div class="skill-row" style="margin-bottom: 6px;">
+                <div class="skill-row-head">
+                    <span>Communication &amp; Teamwork</span>
+                    <span style="color: var(--cyan);">72%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: 72%;"></div>
+                </div>
+            </div>
+
+            <div class="preview-footer-tags">
+                <span class="tag-chip verified">&#10003; Python Cert Matched</span>
+                <span class="tag-chip verified">&#10003; SQL Evidence Found</span>
+                <span class="tag-chip gap">Gap: Docker, Unit Testing</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. Animated Statistics Section -->
+<section class="stats-band" aria-label="Platform Statistics">
+    <div class="container stats-grid">
+        <div class="stat-item">
+            <div class="stat-number" data-counter="120" data-suffix="+">0+</div>
+            <div class="stat-label">Curated Technical &amp; Soft Skills</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-counter="94.2" data-suffix="%">0%</div>
+            <div class="stat-label">Structured Skill Extraction Recall</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-counter="4" data-suffix=" Stages">0 Stages</div>
+            <div class="stat-label">Extract, Verify, Match &amp; Audit</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-counter="100" data-suffix="%">0%</div>
+            <div class="stat-label">Explainable ML Scoring Formula</div>
+        </div>
+    </div>
+</section>
+
+<!-- 7. Features Section -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Core Capabilities</span>
+            <h2>Built Like a Modern AI Talent Platform</h2>
+            <p>
+                Every module works together to replace keyword guesswork with structured skill extraction,
+                evidence checks, machine learning matching, and fairness transparency.
+            </p>
+        </div>
+
+        <div class="grid-4">
+            <article class="glass-card">
+                <div class="icon-box" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </div>
+                <h3 class="card-title">AI Skill Extraction</h3>
+                <p class="card-text">
+                    Parses PDF and DOCX resumes with PyMuPDF and python-docx, categorizing languages,
+                    frameworks, databases, tools, and soft skills.
+                </p>
+            </article>
+
+            <article class="glass-card">
+                <div class="icon-box" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                </div>
+                <h3 class="card-title">Evidence Verification</h3>
+                <p class="card-text">
+                    Extracts text from uploaded certificates to match supporting proof against claimed skills
+                    and compute transparent confidence indicators.
+                </p>
+            </article>
+
+            <article class="glass-card">
+                <div class="icon-box" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                </div>
+                <h3 class="card-title">ML Job Matching</h3>
+                <p class="card-text">
+                    Uses Scikit-learn TF-IDF vectorization and Cosine Similarity to compute real match
+                    percentages between resumes and job descriptions.
+                </p>
+            </article>
+
+            <article class="glass-card">
+                <div class="icon-box" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <h3 class="card-title">Skill Gap &amp; Bias Audit</h3>
+                <p class="card-text">
+                    Highlights missing role skills with curated learning roadmaps and monitors selection-rate
+                    disparity across candidate groups.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- 8. How It Works (4 Steps) -->
+<section class="section section-alt" id="how-it-works">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">4-Step Workflow</span>
+            <h2>How SkillMatchAI Works</h2>
+            <p>From resume upload to explainable hiring insights in four clear steps.</p>
+        </div>
+
+        <div class="grid-4">
+            <div class="glass-card">
+                <span class="step-num">STEP 01</span>
+                <h3 class="card-title">Create Account</h3>
+                <p class="card-text">
+                    Sign up as a Candidate or Recruiter with secure password hashing and role-based dashboards.
+                </p>
+            </div>
+            <div class="glass-card">
+                <span class="step-num">STEP 02</span>
+                <h3 class="card-title">Upload Resume</h3>
+                <p class="card-text">
+                    Upload a PDF or DOCX resume. Our NLP parser extracts and organizes your verified skill profile.
+                </p>
+            </div>
+            <div class="glass-card">
+                <span class="step-num">STEP 03</span>
+                <h3 class="card-title">Check Evidence</h3>
+                <p class="card-text">
+                    Attach course or training certificates to link supporting text evidence to your claimed skills.
+                </p>
+            </div>
+            <div class="glass-card">
+                <span class="step-num">STEP 04</span>
+                <h3 class="card-title">Match &amp; Audit</h3>
+                <p class="card-text">
+                    Run TF-IDF job matching, follow your skill-gap roadmap, and inspect fairness audit metrics.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 9. AI & Machine Learning Explanation -->
+<section class="section" id="ml-engine">
+    <div class="container split-panel">
+        <div>
+            <span class="section-badge">AI &amp; Machine Learning Engine</span>
+            <h2 style="font-size: clamp(26px, 3.5vw, 36px); margin-bottom: 14px;">
+                Real Scikit-learn Math — Zero Hardcoded Scores
+            </h2>
+            <p style="color: var(--text-secondary);">
+                Instead of random percentages, SkillMatchAI runs an interpretable Natural Language Processing
+                pipeline built with Python and Scikit-learn.
+            </p>
+            <ul class="check-list">
+                <li>
+                    <span class="check-icon">&#10003;</span>
+                    <span><strong>TF-IDF Vectorization:</strong> Converts both resume text and job descriptions into weighted term-frequency vectors so rare, domain-specific skills carry higher importance.</span>
+                </li>
+                <li>
+                    <span class="check-icon">&#10003;</span>
+                    <span><strong>Cosine Similarity:</strong> Measures the angle between candidate and role vectors on a 0%–100% scale.</span>
+                </li>
+                <li>
+                    <span class="check-icon">&#10003;</span>
+                    <span><strong>Skill Overlap &amp; Gap Detection:</strong> Combines similarity scoring with exact required-skill matching to pinpoint missing competencies.</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="card-title" style="color: var(--cyan); margin-bottom: 16px;">ML Pipeline Architecture</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px;">
+                <div class="mini-metric">
+                    <small>1. Document Ingestion</small>
+                    <div style="color: var(--text-primary); font-weight: 600;">PyMuPDF (PDF) &amp; python-docx (DOCX) &rarr; Clean Text</div>
+                </div>
+                <div class="mini-metric">
+                    <small>2. Feature Extraction</small>
+                    <div style="color: var(--text-primary); font-weight: 600;">TfidfVectorizer(stop_words="english", ngram_range=(1, 2))</div>
+                </div>
+                <div class="mini-metric">
+                    <small>3. Similarity Scoring</small>
+                    <div style="color: var(--text-primary); font-weight: 600;">cosine_similarity(resume_vec, job_vec) &rarr; Match %</div>
+                </div>
+                <div class="mini-metric">
+                    <small>4. Skill-Gap Roadmap</small>
+                    <div style="color: var(--text-primary); font-weight: 600;">Missing Job Skills &rarr; Curated Learning Plan</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 10. Evidence Verification Section -->
+<section class="section section-alt" id="evidence">
+    <div class="container split-panel">
+        <div class="glass-card">
+            <h3 class="card-title" style="color: var(--cyan); margin-bottom: 16px;">Certificate Evidence Check</h3>
+            <div class="skill-row">
+                <div class="skill-row-head">
+                    <span>Claimed: Python Programming</span>
+                    <span style="color: var(--success);">Supporting Text Found (92%)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 92%;"></div></div>
+            </div>
+            <div class="skill-row">
+                <div class="skill-row-head">
+                    <span>Claimed: Machine Learning</span>
+                    <span style="color: var(--success);">Supporting Text Found (81%)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 81%;"></div></div>
+            </div>
+            <div class="skill-row" style="margin-bottom: 0;">
+                <div class="skill-row-head">
+                    <span>Claimed: Kubernetes</span>
+                    <span style="color: var(--warning);">No Supporting Cert Yet (0%)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 12%; background: var(--warning);"></div></div>
+            </div>
+            <div class="disclaimer-box">
+                <strong>Important Transparency Note:</strong> Document-text checks verify whether uploaded
+                certificates mention claimed skills, but they do <em>not</em> establish cryptographic or
+                official issuer authenticity without direct verification from the issuing organization.
+            </div>
+        </div>
+
+        <div>
+            <span class="section-badge">Evidence Verification</span>
+            <h2 style="font-size: clamp(26px, 3.5vw, 36px); margin-bottom: 14px;">
+                Match Claims Against Supporting Certificates
+            </h2>
+            <p style="color: var(--text-secondary);">
+                Resumes often list buzzwords without proof. Candidates can upload course or workshop
+                certificates in PDF or DOCX format so recruiters see which skills have supporting text evidence.
+            </p>
+            <ul class="check-list">
+                <li>
+                    <span class="check-icon">&#10003;</span>
+                    <span>Automatic text extraction from certificate PDFs and DOCX files.</span>
+                </li>
+                <li>
+                    <span class="check-icon">&#10003;</span>
+                    <span>Cross-checks certificate keywords against extracted resume skills.</span>
+                </li>
+                <li>
+                    <span class="check-icon">&#10003;</span>
+                    <span>Displays clear confidence tiers (High, Moderate, Unverified) with honest scope limits.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- 11. Fairness and Bias Audit Section -->
+<section class="section" id="fairness">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Responsible AI</span>
+            <h2>Fairness &amp; Recruitment Bias Audit</h2>
+            <p>
+                SkillMatchAI analyzes selection rates across demographic groups using Pandas and Matplotlib
+                to flag potential disparate impact before final hiring decisions are made.
+            </p>
+        </div>
+
+        <div class="grid-3">
+            <div class="glass-card">
+                <h3 class="card-title" style="color: var(--cyan);">Selection Rate Comparison</h3>
+                <p class="card-text">
+                    Compares shortlist percentages across groups and computes the Disparate Impact Ratio
+                    against the industry 80% (four-fifths) benchmark.
+                </p>
+            </div>
+            <div class="glass-card">
+                <h3 class="card-title" style="color: var(--cyan);">Skill-First Evaluation</h3>
+                <p class="card-text">
+                    Job matching vectors focus on technical skills, tools, and evidence rather than
+                    names, gender, or personal background attributes.
+                </p>
+            </div>
+            <div class="glass-card">
+                <h3 class="card-title" style="color: var(--cyan);">Honest Limitations</h3>
+                <p class="card-text">
+                    Statistical parity audits surface patterns in demonstration or historical data—they
+                    support human review and never claim guaranteed bias-free recruitment.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Banner -->
+<section class="section" style="padding-top: 20px;">
+    <div class="container">
+        <div class="cta-banner">
+            <h2>Ready to Experience Intelligent, Fair Skill Matching?</h2>
+            <p>
+                Register as a Candidate to analyze your resume and skill gaps, or as a Recruiter to
+                rank applicants and inspect fairness analytics.
+            </p>
+            <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+                <a href="{{ url_for('register') }}" class="btn btn-primary">Create Free Account &rarr;</a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline">Login to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

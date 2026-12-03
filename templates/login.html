@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Login — SkillMatchAI{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+    <div class="auth-card">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <span class="section-badge">Secure Access</span>
+            <h1 style="font-size: 28px; margin-bottom: 6px;">Welcome Back</h1>
+            <p style="color: var(--text-secondary); font-size: 14.5px;">
+                Sign in to your Candidate or Recruiter dashboard
+            </p>
+        </div>
+
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input class="form-control" type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="login_password">Password</label>
+                <div class="password-wrap">
+                    <input
+                        class="form-control"
+                        type="password"
+                        id="login_password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        data-toggle-password="login_password"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                        title="Show / Hide Password"
+                    >
+                        <svg class="icon-eye-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg class="icon-eye-closed" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+                Login to Dashboard
+            </button>
+        </form>
+
+        <div style="margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: rgba(57, 123, 255, 0.08); border: 1px solid var(--border-subtle); font-size: 12.8px; color: var(--text-secondary);">
+            <strong style="color: var(--cyan);">Demo Recruiter Login:</strong>
+            <code>recruiter@skillmatchai.demo</code> / <code>Recruiter@123</code>
+        </div>
+
+        <p style="text-align: center; color: var(--text-secondary); font-size: 14px; margin-top: 20px;">
+            Don't have an account?
+            <a href="{{ url_for('register') }}" style="color: var(--cyan); font-weight: 600;">Create Account</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

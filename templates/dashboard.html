@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — SkillMatchAI{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="glass-card">
+            <span class="section-badge">Account Connected</span>
+            <h1 style="font-size: 30px; margin-bottom: 10px;">Welcome, {{ name }}!</h1>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                Your SkillMatchAI account is active and connected to the SQLite database.
+                In the upcoming steps, we will unlock role-based Candidate &amp; Recruiter dashboards,
+                resume parsing, ML job matching, evidence verification, and fairness auditing.
+            </p>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Contact — SkillMatchAI{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width: 820px;">
+        <div class="section-header">
+            <span class="section-badge">Get In Touch</span>
+            <h2>Contact the SkillMatchAI Team</h2>
+            <p>Have questions about Project P30, the ML matching pipeline, or demonstration setup?</p>
+        </div>
+
+        <div class="glass-card">
+            <form action="{{ url_for('contact') }}" method="POST">
+                <div class="grid-2" style="gap: 18px;">
+                    <div class="form-group">
+                        <label class="form-label" for="contact_name">Your Name</label>
+                        <input class="form-control" type="text" id="contact_name" name="name" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="contact_email">Email Address</label>
+                        <input class="form-control" type="email" id="contact_email" name="email" placeholder="you@example.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="contact_subject">Subject</label>
+                    <input class="form-control" type="text" id="contact_subject" name="subject" placeholder="Demo inquiry or feedback" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="contact_message">Message</label>
+                    <textarea class="form-textarea" id="contact_message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Send Message</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

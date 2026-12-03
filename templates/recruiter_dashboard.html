@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Dashboard — SkillMatchAI{% endblock %}
+
+{% block content %}
+<div class="dash-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="dash-sidebar">
+        <div class="dash-user-pill">
+            <div style="font-weight: 700; font-size: 15.5px;">{{ user.name }}</div>
+            <div style="font-size: 12.5px; color: var(--text-muted);">
+                {{ user.company_name or 'Hiring Team' }}
+            </div>
+            <span class="role-badge" style="color: #d8b4ff; border-color: rgba(163, 76, 255, 0.4); background: rgba(163, 76, 255, 0.14);">Recruiter</span>
+        </div>
+
+        <nav class="dash-nav" aria-label="Recruiter dashboard menu">
+            <a href="{{ url_for('recruiter_dashboard') }}" class="dash-nav-link active">Overview</a>
+            <a href="#candidate-ranking" class="dash-nav-link">Candidate Ranking (ML)</a>
+            <a href="#evidence-reports" class="dash-nav-link">Evidence Reports</a>
+            <a href="#post-job" class="dash-nav-link">Post Job Role</a>
+            <a href="{{ url_for('fairness_audit', job_id=selected_job.id) if selected_job else url_for('fairness_audit') }}" class="dash-nav-link">Fairness &amp; Bias Audit</a>
+            <a href="{{ url_for('logout') }}" class="dash-nav-link" style="color: #ffb3c4;">Logout</a>
+        </nav>
+    </aside>
+
+    <!-- Main Dashboard Workspace -->
+    <section class="dash-main">
+        <div class="dash-header">
+            <div>
+                <span class="section-badge" style="margin-bottom: 8px;">Recruiter Workspace</span>
+                <h1 style="font-size: 28px;">Talent &amp; Evidence Command Center</h1>
+                <p style="color: var(--text-secondary); font-size: 14.5px;">
+                    Rank candidates using Scikit-learn TF-IDF matching, inspect certificate evidence, and manage roles.
+                </p>
+            </div>
+            <a href="{{ url_for('home') }}" class="btn btn-outline btn-sm">Back to Home</a>
+        </div>
+
+        <!-- Top Statistics Cards -->
+        <div class="grid-4" style="margin-bottom: 28px;">
+            <div class="glass-card">
+                <small style="color: var(--text-muted);">Registered Candidates</small>
+                <div style="font-size: 28px; font-weight: 800; color: var(--cyan); margin-top: 6px;">{{ stats.candidates }}</div>
+            </div>
+            <div class="glass-card">
+                <small style="color: var(--text-muted);">Active Job Postings</small>
+                <div style="font-size: 28px; font-weight: 800; color: var(--cyan); margin-top: 6px;">{{ stats.jobs }}</div>
+            </div>
+            <div class="glass-card">
+                <small style="color: var(--text-muted);">Uploaded Certificates</small>
+                <div style="font-size: 28px; font-weight: 800; color: var(--success); margin-top: 6px;">{{ evidence_list|length }}</div>
+            </div>
+            <div class="glass-card">
+                <small style="color: var(--text-muted);">Fairness Audit Rows</small>
+                <div style="font-size: 28px; font-weight: 800; color: var(--indigo); margin-top: 6px;">{{ stats.fairness_records }}</div>
+            </div>
+        </div>
+
+        <!-- Candidate Ranking & Comparison Table (ML Scored) -->
+        <div class="glass-card" id="candidate-ranking" style="margin-bottom: 28px;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px;">
+                <div>
+                    <h2 style="font-size: 20px; color: var(--cyan);">Candidate Comparison &amp; ML Ranking</h2>
+                    <p style="font-size: 13.5px; color: var(--text-secondary);">
+                        Scored dynamically via Scikit-learn TF-IDF + Cosine Similarity for:
+                        <strong>{{ selected_job.title if selected_job else 'No Job Selected' }}</strong>
+                    </p>
+                </div>
+
+                <form action="{{ url_for('recruiter_dashboard') }}" method="GET" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <select class="form-select" name="job_id" onchange="this.form.submit()" style="min-width: 240px;">
+                        {% for job in jobs %}
+                            <option value="{{ job.id }}" {% if selected_job and job.id == selected_job.id %}selected{% endif %}>
+                                {{ job.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+
+            <div style="display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 14px;">
+            <div class="form-group" style="max-width: 340px; margin-bottom: 0;">
+                <label class="form-label" for="candidateSearchInput">Search</label>
+                <input type="text" id="candidateSearchInput" class="form-control" placeholder="Search candidates by name or skill...">
+            </div>
+            <div class="form-group" style="width: 210px; margin-bottom: 0;">
+                <label class="form-label" for="candidateStatusFilter">Filter candidates</label>
+                <select id="candidateStatusFilter" class="form-select">
+                    <option value="all">All candidates</option>
+                    <option value="resume">Resume uploaded</option>
+                    <option value="evidence">Evidence-backed skills</option>
+                    <option value="matched">At least one matched skill</option>
+                </select>
+            </div>
+            </div>
+
+            <div class="mini-metric" id="candidateComparison" style="margin-bottom: 16px;" aria-live="polite">
+                <strong style="display: block; margin-bottom: 6px; color: var(--cyan);">Candidate comparison</strong>
+                <span id="comparisonHint" style="color: var(--text-muted); font-size: 13px;">Select up to three candidates below to compare match scores for this role.</span>
+                <div id="comparisonBars" style="display: grid; gap: 10px; margin-top: 10px;"></div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 14px;" id="candidateTable">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-subtle); text-align: left; color: var(--text-muted);">
+                            <th style="padding: 12px 10px;">Candidate</th>
+                            <th style="padding: 12px 10px;">ML Match %</th>
+                            <th style="padding: 12px 10px;">Verified Evidence</th>
+                            <th style="padding: 12px 10px;">Matched Skills</th>
+                            <th style="padding: 12px 10px;">Missing Skills</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in candidates_data %}
+                            <tr class="candidate-row" data-has-resume="{{ 'true' if c.has_resume else 'false' }}" data-verified-skills="{{ c.verified_skill_count }}" data-matched-skills="{{ c.matched_skills|length }}" style="border-bottom: 1px solid rgba(124,131,255,0.1);">
+                                <td style="padding: 12px 10px;">
+                                    <label style="display: flex; gap: 8px; align-items: center;">
+                                    <input class="compare-candidate" type="checkbox" value="{{ c.id }}" data-name="{{ c.name }}" data-score="{{ c.match_score }}" aria-label="Compare {{ c.name }}">
+                                    <span>
+                                    <strong style="color: var(--text-primary);">{{ c.name }}</strong>
+                                    <div style="font-size: 12.5px; color: var(--text-muted);">{{ c.email }}</div>
+                                    </span></label>
+                                </td>
+                                <td style="padding: 12px 10px;">
+                                    <strong style="color: var(--cyan); font-size: 16px;">{{ c.match_score }}%</strong>
+                                    <div class="progress-track" style="width: 90px; margin-top: 5px;">
+                                        <div class="progress-fill" style="width: {{ c.match_score }}%;"></div>
+                                    </div>
+                                </td>
+                                <td style="padding: 12px 10px;">
+                                    <span class="tag-chip verified">{{ c.verified_skill_count }}/{{ c.skill_count }} skills</span>
+                                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">{{ c.cert_count }} cert(s)</div>
+                                </td>
+                                <td style="padding: 12px 10px;">
+                                    {% if c.matched_skills %}
+                                        {{ c.matched_skills[:4]|join(', ') }}
+                                    {% else %}
+                                        <span style="color: var(--text-muted);">No resume uploaded yet</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 12px 10px; color: var(--warning);">
+                                    {{ c.missing_skills[:4]|join(', ') if c.missing_skills else '—' }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Fictional Resume Set For Recruiter Match Demonstrations -->
+        <div class="glass-card" id="demo-resumes" style="margin-bottom: 28px;">
+            <h2 style="font-size: 20px; color: var(--cyan); margin-bottom: 6px;">Five Fictional Candidate Resumes</h2>
+            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 16px;">
+                Prepared for the example <strong>ai engineer</strong> role: three strong-fit profiles and two deliberately weak-fit profiles. The score table above recalculates against the role selected there.
+            </p>
+            <div class="grid-3" style="gap: 12px;">
+                <div class="mini-metric"><strong>Meera Iyer</strong><small style="display:block; margin:3px 0 9px; color:var(--success);">Strong-fit example</small><a href="{{ url_for('static', filename='samples/candidates/meera_iyer_ai_prompt_engineer.pdf') }}" download>PDF</a> · <a href="{{ url_for('static', filename='samples/candidates/meera_iyer_ai_prompt_engineer.docx') }}" download>DOCX</a></div>
+                <div class="mini-metric"><strong>Arjun Patel</strong><small style="display:block; margin:3px 0 9px; color:var(--success);">Strong-fit example</small><a href="{{ url_for('static', filename='samples/candidates/arjun_patel_ai_automation_engineer.pdf') }}" download>PDF</a> · <a href="{{ url_for('static', filename='samples/candidates/arjun_patel_ai_automation_engineer.docx') }}" download>DOCX</a></div>
+                <div class="mini-metric"><strong>Nisha Kapoor</strong><small style="display:block; margin:3px 0 9px; color:var(--success);">Strong-fit example</small><a href="{{ url_for('static', filename='samples/candidates/nisha_kapoor_ai_product_analyst.pdf') }}" download>PDF</a> · <a href="{{ url_for('static', filename='samples/candidates/nisha_kapoor_ai_product_analyst.docx') }}" download>DOCX</a></div>
+                <div class="mini-metric"><strong>Kavya Sen</strong><small style="display:block; margin:3px 0 9px; color:var(--warning);">Weak-fit example</small><a href="{{ url_for('static', filename='samples/candidates/kavya_sen_visual_designer.pdf') }}" download>PDF</a> · <a href="{{ url_for('static', filename='samples/candidates/kavya_sen_visual_designer.docx') }}" download>DOCX</a></div>
+                <div class="mini-metric"><strong>Kabir Thomas</strong><small style="display:block; margin:3px 0 9px; color:var(--warning);">Weak-fit example</small><a href="{{ url_for('static', filename='samples/candidates/kabir_thomas_customer_success.pdf') }}" download>PDF</a> · <a href="{{ url_for('static', filename='samples/candidates/kabir_thomas_customer_success.docx') }}" download>DOCX</a></div>
+            </div>
+            <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 12px;">All names, histories, and contact details are fictional examples. These scores are demonstrations, not hiring recommendations.</p>
+        </div>
+
+        <!-- Candidate Evidence Reports -->
+        <div class="glass-card" id="evidence-reports" style="margin-bottom: 28px;">
+            <h2 style="font-size: 20px; color: var(--cyan); margin-bottom: 14px;">Candidate Certificate Evidence Reports ({{ evidence_list|length }})</h2>
+            {% if evidence_list %}
+                <div class="grid-2" style="gap: 14px;">
+                    {% for ev in evidence_list %}
+                        <div class="mini-metric" style="padding: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                <strong style="color: var(--text-primary);">{{ ev.title }}</strong>
+                                <span class="role-badge">{{ ev.confidence_label }} ({{ ev.confidence_score }}%)</span>
+                            </div>
+                            <small style="display: block; margin-bottom: 6px;">
+                                Candidate: {{ ev.candidate_name }} ({{ ev.candidate_email }})
+                            </small>
+                            <div style="font-size: 13px; color: var(--text-secondary);">
+                                Matched skills: {{ ev.matched_skills_list|join(', ') if ev.matched_skills_list else 'None matched' }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted); font-size: 14px;">
+                    No candidate certificates have been uploaded yet.
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="grid-2">
+            <!-- Post a New Job Description -->
+            <div class="glass-card" id="post-job">
+                <h2 style="font-size: 20px; margin-bottom: 14px; color: var(--cyan);">Post New Job Description</h2>
+                <form action="{{ url_for('create_job') }}" method="POST">
+                    <div class="form-group">
+                        <label class="form-label" for="job_title">Job Title</label>
+                        <input class="form-control" type="text" id="job_title" name="title" placeholder="e.g., Python Data Analyst" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="job_location">Location</label>
+                        <input class="form-control" type="text" id="job_location" name="location" placeholder="e.g., Remote / Bengaluru" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="required_skills">Required Skills (comma-separated)</label>
+                        <input class="form-control" type="text" id="required_skills" name="required_skills" placeholder="Python, Flask, SQL, Scikit-learn, Git" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="description_text">Job Description</label>
+                        <textarea class="form-textarea" id="description_text" name="description_text" rows="4" placeholder="Describe responsibilities and technical stack..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Publish Job Role</button>
+                </form>
+            </div>
+
+            <!-- Existing Jobs List -->
+            <div class="glass-card">
+                <h2 style="font-size: 20px; margin-bottom: 14px; color: var(--cyan);">Active Job Postings ({{ jobs|length }})</h2>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    {% for job in jobs %}
+                        <div class="mini-metric">
+                            <strong style="font-size: 15.5px; color: var(--text-primary); display: block;">{{ job.title }}</strong>
+                            <small>{{ job.company }} &bull; {{ job.location }}</small>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-top: 6px;">
+                                {{ job.description_text[:135] }}{% if job.description_text|length > 135 %}...{% endif %}
+                            </p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const searchInput = document.getElementById("candidateSearchInput");
+    const statusFilter = document.getElementById("candidateStatusFilter");
+    const rows = document.querySelectorAll(".candidate-row");
+    const filterRows = () => {
+        if (!searchInput || !statusFilter) return;
+        const q = searchInput.value.toLowerCase().trim();
+        const status = statusFilter.value;
+        rows.forEach((row) => {
+            const searchMatch = row.textContent.toLowerCase().includes(q);
+            const statusMatch = status === "all"
+                || (status === "resume" && row.dataset.hasResume === "true")
+                || (status === "evidence" && Number(row.dataset.verifiedSkills) > 0)
+                || (status === "matched" && Number(row.dataset.matchedSkills) > 0);
+            row.style.display = searchMatch && statusMatch ? "" : "none";
+        });
+    };
+    if (searchInput && rows.length > 0) {
+        searchInput.addEventListener("input", filterRows);
+        statusFilter.addEventListener("change", filterRows);
+    }
+
+    const compareInputs = Array.from(document.querySelectorAll(".compare-candidate"));
+    const comparisonHint = document.getElementById("comparisonHint");
+    const comparisonBars = document.getElementById("comparisonBars");
+    const updateComparison = () => {
+        const selected = compareInputs.filter((input) => input.checked);
+        if (selected.length > 3) {
+            selected[selected.length - 1].checked = false;
+            return;
+        }
+        comparisonHint.textContent = selected.length
+            ? `${selected.length} of 3 candidates selected. Scores are role-match indicators for review.`
+            : "Select up to three candidates below to compare match scores for this role.";
+        comparisonBars.replaceChildren();
+        selected.forEach((input) => {
+            const score = Math.max(0, Math.min(100, Number(input.dataset.score) || 0));
+            const row = document.createElement("div");
+            row.style.cssText = "display:grid;grid-template-columns:minmax(110px,1.2fr) 3fr auto;gap:10px;align-items:center;font-size:13px";
+            const name = document.createElement("span");
+            name.textContent = input.dataset.name;
+            const track = document.createElement("div");
+            track.className = "progress-track";
+            const fill = document.createElement("div");
+            fill.className = "progress-fill";
+            fill.style.width = `${score}%`;
+            track.append(fill);
+            const value = document.createElement("strong");
+            value.textContent = `${score.toFixed(1)}%`;
+            value.style.color = "var(--cyan)";
+            row.append(name, track, value);
+            comparisonBars.append(row);
+        });
+    };
+    compareInputs.forEach((input) => input.addEventListener("change", updateComparison));
+});
+</script>
+{% endblock %}
